@@ -498,6 +498,16 @@ var ICON={"greens": "<svg class=\"ing-sticker-svg\" viewBox=\"0 0 44 44\" fill=\
   var BUY = { basic: STORE+"?option=mPdKkPSlALw_OuzBQZdzGQ%3D%3D&wanted=true", full: STORE+"?option=Jkk8jmPs8Epl_TTaH9bkxw%3D%3D&wanted=true" }; // each button opens Gumroad checkout with its tier already in the cart
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  // Instagram/Facebook/TikTok in-app browsers block Apple Pay/Google Pay and some card checks.
+  var UA = navigator.userAgent||"", INAPP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|BytedanceWebview/i.test(UA);
+  if (INAPP && /Android/i.test(UA)) { // Android: open checkout straight in Chrome
+    Object.keys(BUY).forEach(function(k){ var u=BUY[k]; BUY[k]="intent://"+u.replace(/^https:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(u)+";end"; });
+  }
+  if (INAPP && /iPhone|iPad|iPod/i.test(UA)) { // iPhone: no reliable escape, so a short tip near each buy button
+    document.addEventListener("DOMContentLoaded", function(){ document.querySelectorAll("[data-buy], #heroCta").forEach(function(a){
+      var t=document.createElement("p"); t.className="inapp-tip"; t.textContent="Paying with Apple Pay? Tap ••• at the top, then Open in browser.";
+      t.style.cssText="font-size:.72rem;opacity:.75;margin:.4rem 0 0;text-align:center"; a.insertAdjacentElement("afterend", t); }); });
+  }
   function wireBuy(root){ (root||document).querySelectorAll("[data-buy]").forEach(function(a){ a.href = BUY[a.dataset.buy]; a.target="_blank"; a.rel="noopener"; }); }
   wireBuy();
 
